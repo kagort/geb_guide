@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Мастерская ТТЧ</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #faf8f8;
+        --fg: #263746;
+        --line: #667b8b;
+        --accent: #284b63;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #161618;
+          --fg: #ebebec;
+          --line: #8ca5b8;
+          --accent: #b3d6ec;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 20px;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          17px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 780px;
+        margin: auto;
+      }
+      h1 {
+        font-size: 1.35rem;
+        margin: 0 0 8px;
+      }
+      h2 {
+        font-size: 1.1rem;
+        margin: 12px 0;
+      }
+      p {
+        margin: 10px 0;
+      }
+      #formula {
+        font:
+          1rem/1.6 ui-monospace,
+          monospace;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px 14px;
+        cursor: pointer;
+        text-align: left;
+      }
+      button:hover {
+        background: color-mix(in srgb, var(--accent) 12%, transparent);
+      }
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.65;
+      }
+      #options {
+        display: grid;
+        gap: 8px;
+        margin: 14px 0;
+      }
+      #options button {
+        overflow-wrap: anywhere;
+      }
+      #feedback {
+        border-left: 4px solid var(--accent);
+        padding-left: 12px;
+      }
+      #feedback:empty {
+        display: none;
+      }
+      #progress {
+        font-size: 0.9rem;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      summary {
+        cursor: pointer;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 420px) {
+        body {
+          padding: 12px;
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 id="title">Мастерская ТТЧ</h1>
+      <p id="progress"></p>
+      <section id="question" aria-labelledby="prompt">
+        <h2 id="prompt" tabindex="-1"></h2>
+        <p id="formula"></p>
+        <details id="hint">
+          <summary>Подсказка</summary>
+          <p id="hintText"></p>
+        </details>
+        <div id="options" aria-label="Варианты ответа"></div>
+        <p id="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+      </section>
+      <nav aria-label="Управление игрой">
+        <button id="next" type="button" hidden>Следующее задание</button>
+        <button id="restart" type="button">Начать заново</button>
+      </nav>
+      <noscript
+        ><p>
+          Для выбора ответов нужен JavaScript. Все задания и объяснения доступны в текстовой версии
+          под игрой в конспекте.
+        </p></noscript
+      >
+    </main>
+    <script>
+      // Каждая задача хранит пояснение для каждого варианта, включая ошибочные.
+      const sets = {
+        translation: {
+          title: "Переводческое бюро",
+          questions: [
+            {
+              prompt: "Как сказать «5 — простое число»?",
+              hint: "Множители больше 1 удобно записать как SSb и SSc.",
+              options: [
+                [
+                  "~Eb:Ec:SSSSS0=(SSb*SSc)",
+                  true,
+                  "Верно: нет двух множителей, каждый из которых не меньше 2. Для числа 5 это означает простоту.",
+                ],
+                [
+                  "Eb:Ec:SSSSS0=(SSb*SSc)",
+                  false,
+                  "Здесь утверждается, что такие множители существуют. Это перевод противоположного утверждения.",
+                ],
+                [
+                  "~Eb:Ec:SSSSS0=(b*c)",
+                  false,
+                  "Без SS разрешены множители 1 и 5. Поэтому запись отрицает даже разложение 5=1×5.",
+                ],
+              ],
+            },
+            {
+              prompt: "Как сказать «2 не является квадратом»?",
+              hint: "Отрицать надо существование подходящего числа.",
+              options: [
+                [
+                  "Eb:~(b*b)=SS0",
+                  false,
+                  "Сказано лишь, что найдётся число, квадрат которого не равен 2. Например, 0. Это не исключает другие числа.",
+                ],
+                [
+                  "~Eb:(b*b)=SS0",
+                  true,
+                  "Верно: не существует натурального b, квадрат которого равен 2. Эквивалентно Ab:~(b*b)=SS0.",
+                ],
+                [
+                  "(b*b)=SS0",
+                  false,
+                  "Это открытая формула с незаполненным b; кроме того, отрицание отсутствует.",
+                ],
+              ],
+            },
+            {
+              prompt: "1729 — сумма двух кубов. Какой перевод подходит?",
+              formula: "В этой задаче N сокращает 1729 букв S перед 0. В строгой ТТЧ буквы N нет.",
+              hint: "Нужны два числа-свидетеля. Куб записывается как ((b*b)*b).",
+              options: [
+                [
+                  "Ab:Ac:(((b*b)*b)+((c*c)*c))=N",
+                  false,
+                  "Это утверждает, что любые два числа дают нужную сумму кубов. Даже 0 и 0 — что неверно.",
+                ],
+                [
+                  "Eb:Ec:((b*b)+(c*c))=N",
+                  false,
+                  "Здесь сумма квадратов, а не кубов: у каждой переменной только два множителя.",
+                ],
+                [
+                  "Eb:Ec:(((b*b)*b)+((c*c)*c))=N",
+                  true,
+                  "Верно. Подходят 12 и 1: 1728+1=1729. Также подходят 10 и 9: 1000+729=1729.",
+                ],
+              ],
+            },
+            {
+              prompt: "Как исключить представление любого куба суммой двух положительных кубов?",
+              hint: "Sa не меньше 1, а a может быть нулём. Нужен общий квантор для куба слева.",
+              options: [
+                [
+                  "Aa:~Eb:Ec:((a*a)*a)=(((Sb*Sb)*Sb)+((Sc*Sc)*Sc))",
+                  true,
+                  "Верно: при любом a нет подходящих b и c. Sb и Sc гарантируют положительность обоих слагаемых. Перевод ещё не является доказательством этого факта.",
+                ],
+                [
+                  "Aa:~Eb:Ec:((a*a)*a)=(((b*b)*b)+((c*c)*c))",
+                  false,
+                  "Теперь нулевые кубы разрешены. Например, 1³=1³+0³: это уже другое, ложное утверждение.",
+                ],
+                [
+                  "Ea:~Eb:Ec:((a*a)*a)=(((Sb*Sb)*Sb)+((Sc*Sc)*Sc))",
+                  false,
+                  "Так говорится только об одном подходящем a. Исходное утверждение касается любого куба.",
+                ],
+              ],
+            },
+            {
+              prompt: "Как выразить бесконечность простых чисел?",
+              hint: "За любым порогом d должно найтись простое число. Кандидат d+e+2 заведомо больше 1.",
+              options: [
+                [
+                  "Ee:Ad:~Eb:Ec:(d+SSe)=(SSb*SSc)",
+                  false,
+                  "Это требует одного фиксированного e для всех d. Но при росте d кандидат последовательно принимает и составные значения.",
+                ],
+                [
+                  "Ad:Ee:~Eb:Ec:(d+SSe)=(SSb*SSc)",
+                  true,
+                  "Верно: для каждого порога можно заново подобрать e. Кандидат больше порога, не меньше 2 и не раскладывается на множители больше 1.",
+                ],
+                [
+                  "Ed:Ee:~Eb:Ec:(d+SSe)=(SSb*SSc)",
+                  false,
+                  "Существование одной пары d и e даёт лишь одно подходящее простое число. Этого недостаточно для бесконечности.",
+                ],
+              ],
+            },
+            {
+              prompt: "Как сказать «6 — чётное число»?",
+              hint: "Чётность — возможность получить число удвоением натурального.",
+              options: [
+                [
+                  "Ae:(SS0*e)=SSSSSS0",
+                  false,
+                  "Это говорит, что удвоение любого e равно 6. При e=0 уже неверно.",
+                ],
+                [
+                  "(SS0*e)=SSSSSS0",
+                  false,
+                  "Формула ещё открыта: e свободно. Нужен квантор существования.",
+                ],
+                ["Ee:(SS0*e)=SSSSSS0", true, "Верно: есть подходящее e, а именно 3."],
+              ],
+            },
+          ],
+        },
+        quantifiers: {
+          title: "Кто выбирает число первым?",
+          questions: [
+            {
+              formula: "~Ac:Eb:(SS0*b)=c",
+              meaning: "Не каждое число чётно.",
+              truth: true,
+              why: "1 не равно удвоению ни одного натурального числа. Для опровержения «все» достаточно исключения.",
+              hint: "Внешняя тильда отрицает целое утверждение «для каждого c найдётся b».",
+            },
+            {
+              formula: "Ac:~Eb:(SS0*b)=c",
+              meaning: "Ни одно число не чётно.",
+              truth: false,
+              why: "Контрпример: c=0 и b=0, ведь 2×0=0. Отрицание внутри «для всех» гораздо сильнее, чем «не все».",
+              hint: "Попробуйте c=0. Можно ли подобрать b?",
+            },
+            {
+              formula: "Ac:Eb:~(SS0*b)=c",
+              meaning: "Для каждого c можно подобрать b, удвоение которого не равно c.",
+              truth: true,
+              why: "Если c=0, берём b=1. Если c положительно, берём b=0. b разрешено выбирать заново.",
+              hint: "Вам нужно найти несовпадение, а не равенство. b может зависеть от c.",
+            },
+            {
+              formula: "~Eb:Ac:(SS0*b)=c",
+              meaning: "Нет одного b, удвоение которого равно всем числам.",
+              truth: true,
+              why: "Одно удвоенное число не может одновременно равняться и 0, и 1.",
+              hint: "Может ли одно фиксированное значение 2b совпасть с двумя разными c?",
+            },
+            {
+              formula: "Eb:~Ac:(SS0*b)=c",
+              meaning: "Найдётся b, удвоение которого равно не всем числам.",
+              truth: true,
+              why: "Выберем b=0. Уже для c=1 равенство нарушено. «Не всем» требует только одного несовпадения.",
+              hint: "Достаточно выбрать b и найти хотя бы одно c, для которого равенство нарушится.",
+            },
+            {
+              formula: "Eb:Ac:~(SS0*b)=c",
+              meaning: "Есть b, удвоение которого не равно ни одному числу.",
+              truth: false,
+              why: "Какое бы b ни выбрали, c=2b даст равенство. Поэтому «ни одному» выполнить нельзя.",
+              hint: "После выбора b можно взять c, равное самому 2b.",
+            },
+          ].map((q) => ({
+            ...q,
+            prompt: "Истинно ли это утверждение о натуральных числах?",
+            options: [
+              ["Истина", q.truth, q.meaning + " " + q.why],
+              ["Ложь", !q.truth, q.meaning + " " + q.why],
+            ],
+          })),
+        },
+        workshop: {
+          title: "Соберите утверждение",
+          questions: [
+            {
+              prompt: "Переведите «Все натуральные числа равны 4».",
+              hint: "Перевести ложное утверждение можно правильно. Не заменяйте «все» на «существует».",
+              options: [
+                [
+                  "Aa:a=SSSS0",
+                  true,
+                  "Верный перевод. Само утверждение ложно: 0 не равно 4. Грамматика и истина — разные вопросы.",
+                ],
+                [
+                  "Ea:a=SSSS0",
+                  false,
+                  "Это истинное, но другое утверждение: существует число, равное 4.",
+                ],
+                [
+                  "Aa:~a=SSSS0",
+                  false,
+                  "Так сказано, что ни одно число не равно 4. Отрицания в задании не было.",
+                ],
+              ],
+            },
+            {
+              prompt: "Переведите «Ни одно натуральное число не равно своему квадрату».",
+              hint: "«Ни одно» можно прочитать как «для каждого неверно, что…».",
+              options: [
+                [
+                  "~Aa:a=(a*a)",
+                  false,
+                  "Это только «не все равны своему квадрату». Например, 2 не равно 4; но задание требует отрицать равенство для каждого числа.",
+                ],
+                [
+                  "Aa:~a=(a*a)",
+                  true,
+                  "Перевод верен, утверждение ложно: 0=0×0 и 1=1×1. Это хороший пример различия смысла и истинности.",
+                ],
+                [
+                  "Ea:~a=(a*a)",
+                  false,
+                  "Это «существует число, не равное своему квадрату». Здесь утверждение намного слабее.",
+                ],
+              ],
+            },
+            {
+              prompt: "Различные числа имеют различные следующие числа.",
+              hint: "Сравниваются два исходных числа. Их различие — условие, различие последователей — следствие.",
+              options: [
+                [
+                  "Aa:~a=Sa",
+                  false,
+                  "Это говорит о различии числа и его собственного последователя. Исходная фраза сравнивает две пары.",
+                ],
+                [
+                  "Aa:Ab:~Sa=Sb",
+                  false,
+                  "При a=b последователи одинаковы. Нельзя опускать условие о различии исходных чисел.",
+                ],
+                [
+                  "Aa:Ab:<~a=b→~Sa=Sb>",
+                  true,
+                  "Верно: если исходные числа различны, их последователи тоже различны. Это четвёртый постулат Пеано.",
+                ],
+              ],
+            },
+            {
+              prompt: "Если 1 = 0, то любое число нечётно.",
+              hint: "Нечётное число имеет вид 2b+1. Сохраните условную форму исходного предложения.",
+              options: [
+                [
+                  "<S0=0→Aa:Eb:a=S(SS0*b)>",
+                  true,
+                  "Верно. У каждого a должен быть свой b. В классической логике всё условное утверждение истинно из-за ложной посылки; оно не утверждает реальную нечётность всех чисел.",
+                ],
+                [
+                  "<S0=0ΛAa:Eb:a=S(SS0*b)>",
+                  false,
+                  "Здесь «и» вместо «если…, то…». Оно утверждает обе части, включая 1=0.",
+                ],
+                [
+                  "<S0=0→Aa:Eb:a=(SS0*b)>",
+                  false,
+                  "В правой части описана чётность. Для нечётности нужен ещё один шаг S.",
+                ],
+              ],
+            },
+            {
+              prompt: "Какое свойство выделяет степени двойки, включая 1=2⁰?",
+              hint: "Проверьте кандидатов 1, 8 и 12. У 12 есть нечётный делитель 3.",
+              options: [
+                [
+                  "b — любое положительное чётное число.",
+                  false,
+                  "12 чётно, но не является степенью двойки. Кроме того, потерялась 1=2⁰.",
+                ],
+                [
+                  "b положительно, а каждый его положительный делитель — либо 1, либо чётный.",
+                  true,
+                  "Верно. Это исключает все нечётные множители больше 1. Формула: <~b=0ΛAa:Ac:<b=(Sa*Sc)→<Sa=S0VEd:Sa=(SS0*d)>>>. Свободной остаётся b.",
+                ],
+                [
+                  "b не делится на 3.",
+                  false,
+                  "10 не делится на 3, но не является степенью двойки: оно имеет нечётный делитель 5.",
+                ],
+              ],
+            },
+            {
+              prompt:
+                "Бонус: достаточно ли для степени 10 разрешить только простые множители 2 и 5?",
+              hint: "Сравните 20=2×2×5 и 100=2×2×5×5.",
+              options: [
+                [
+                  "Да: именно из них состоит 10.",
+                  false,
+                  "20 и 50 тоже состоят только из двоек и пятёрок, но не являются степенями 10.",
+                ],
+                [
+                  "Нет: надо потребовать, чтобы b было чётным.",
+                  false,
+                  "20 уже чётно. Это добавление не исключает контрпример и исключает 1=10⁰.",
+                ],
+                [
+                  "Нет: двоек и пятёрок должно быть поровну.",
+                  true,
+                  "Верно. Один путь к ТТЧ — закодировать конечную цепочку от 1 до b, где каждый шаг умножает на 10. Кодировка последовательности — дополнительная трудная задача. Здесь найдено условие, но ещё не полная формула ТТЧ.",
+                ],
+              ],
+            },
+          ],
+        },
+      }
+      const key = new URLSearchParams(location.search).get("set")
+      const game = Object.hasOwn(sets, key) ? sets[key] : sets.translation
+      const el = (id) => document.getElementById(id)
+      let index = 0,
+        score = 0,
+        attempted = false,
+        solved = false
+      el("title").textContent = game.title
+      document.title = game.title + " — ТТЧ"
+      function render(focus = false) {
+        attempted = false
+        solved = false
+        const q = game.questions[index]
+        el("question").hidden = false
+        el("progress").textContent =
+          `Задание ${index + 1} из ${game.questions.length} · С первой попытки: ${score}`
+        el("prompt").textContent = q.prompt
+        el("formula").textContent = q.formula || ""
+        el("formula").hidden = !q.formula
+        el("hint").open = false
+        el("hintText").textContent = q.hint
+        el("feedback").textContent = ""
+        el("next").hidden = true
+        el("options").replaceChildren()
+        q.options.forEach(([label, correct, explanation]) => {
+          const button = document.createElement("button")
+          button.type = "button"
+          button.textContent = label
+          button.addEventListener("click", () => {
+            if (solved) return
+            if (correct && !attempted) score++
+            attempted = true
+            el("feedback").textContent =
+              (correct ? "Верно. " : "Попробуйте ещё раз. ") + explanation
+            if (correct) {
+              solved = true
+              el("options")
+                .querySelectorAll("button")
+                .forEach((b) => {
+                  b.disabled = true
+                })
+              el("next").hidden = false
+              el("next").textContent =
+                index === game.questions.length - 1 ? "Посмотреть итог" : "Следующее задание"
+              el("progress").textContent =
+                `Задание ${index + 1} из ${game.questions.length} · С первой попытки: ${score}`
+              el("next").focus()
+            } else {
+              button.setAttribute("aria-label", label + " — неверный ответ")
+            }
+          })
+          el("options").append(button)
+        })
+        if (focus) el("prompt").focus()
+      }
+      el("next").addEventListener("click", () => {
+        if (!solved) return
+        index++
+        if (index < game.questions.length) render(true)
+        else {
+          el("question").hidden = true
+          el("next").hidden = true
+          el("progress").textContent =
+            `Все ${game.questions.length} заданий разобраны. С первой попытки: ${score} из ${game.questions.length}. Попробуйте теперь объяснить один ответ своими словами. Можно повторить игру или продолжить чтение главы.`
+          el("restart").focus()
+        }
+      })
+      el("restart").addEventListener("click", () => {
+        index = 0
+        score = 0
+        render(true)
+      })
+      render()
+    </script>
+  </body>
+</html>
