@@ -88,7 +88,7 @@ aliases: ["Typographical Number Theory", "ТТЧ"]
 
 Шесть исходных утверждений главы можно выразить через сложение, умножение и кванторы. Выберите перевод и прочитайте объяснение. За каждый ответ с первой попытки — один балл; после ошибки можно попробовать снова.
 
-<iframe src="../../static/games/tnt.html?set=translation" title="Мини-игра: перевод шести утверждений в ТТЧ" style="width:100%;height:620px;border:1px solid #888;border-radius:12px;" loading="lazy"></iframe>
+<iframe src="https://kagort.github.io/geb_guide/static/games/tnt.html?set=translation" title="Мини-игра: перевод шести утверждений в ТТЧ" style="width:100%;height:620px;border:1px solid #888;border-radius:12px;" loading="lazy"></iframe>
 
 <details>
 <summary>Текстовая версия: шесть переводов и их смысл</summary>
@@ -116,7 +116,7 @@ aliases: ["Typographical Number Theory", "ТТЧ"]
 
 В шести формулах автора меняются только порядок кванторов и место отрицания. Читайте изнутри наружу: сначала «дважды `b` равно `c`», затем добавляйте ближайший знак слева.
 
-<iframe src="../../static/games/tnt.html?set=quantifiers" title="Мини-игра: шесть формул с кванторами и отрицанием" style="width:100%;height:620px;border:1px solid #888;border-radius:12px;" loading="lazy"></iframe>
+<iframe src="https://kagort.github.io/geb_guide/static/games/tnt.html?set=quantifiers" title="Мини-игра: шесть формул с кванторами и отрицанием" style="width:100%;height:620px;border:1px solid #888;border-radius:12px;" loading="lazy"></iframe>
 
 <details>
 <summary>Текстовая версия: ответы ко всем шести формулам</summary>
@@ -138,7 +138,7 @@ aliases: ["Typographical Number Theory", "ТТЧ"]
 
 Теперь переведите новые фразы на язык ТТЧ. Сначала решите, что требуется сказать, и лишь потом — истинно ли это. Ложное утверждение тоже можно безошибочно перевести. Первые четыре задания повторяют упражнения автора; пятое посвящено степени двойки, шестое — ловушке в задаче о степени десяти.
 
-<iframe src="../../static/games/tnt.html?set=workshop" title="Мини-игра: обратный перевод, степени двойки и десяти" style="width:100%;height:660px;border:1px solid #888;border-radius:12px;" loading="lazy"></iframe>
+<iframe src="https://kagort.github.io/geb_guide/static/games/tnt.html?set=workshop" title="Мини-игра: обратный перевод, степени двойки и десяти" style="width:100%;height:660px;border:1px solid #888;border-radius:12px;" loading="lazy"></iframe>
 
 <details>
 <summary>Текстовая версия и пояснения к переводам</summary>
