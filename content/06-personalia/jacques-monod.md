@@ -12,7 +12,7 @@ related:
 aliases: ["Jacques Monod"]
 ---
 
-![[jacques_monod.webp|326]]
+![[assets/images/jacques_monod.webp|326]]
 
 
 ## Кто это

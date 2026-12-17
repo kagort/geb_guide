@@ -12,7 +12,7 @@ related:
 aliases: ["Jean-François Champollion"]
 ---
 
-![[Jean-Francois_Champollion.jpg|280]]
+![[assets/images/Jean-Francois_Champollion.jpg|280]]
 
 ## Кто это
 

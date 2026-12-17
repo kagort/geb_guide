@@ -13,7 +13,7 @@ aliases: ["Gabriel Fauré"]
 ---
 
 
-![[gabriel_faure.jpg|274]]
+![[assets/images/gabriel_faure.jpg|274]]
 
 
 ## Кто это

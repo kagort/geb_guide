@@ -12,7 +12,7 @@ related:
 aliases: ["Willem de Kooning"]
 ---
 
-![[willem-de-kooning.webp|449]]
+![[assets/images/willem-de-kooning.webp|449]]
 
 
 ## Кто это

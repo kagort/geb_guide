@@ -12,7 +12,7 @@ related:
 aliases: ["David Oistrakh"]
 ---
 
-![[david_oistrah.webp|401]]
+![[assets/images/david_oistrah.webp|401]]
 
 ## Кто это
 

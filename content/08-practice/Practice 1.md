@@ -30,16 +30,16 @@
 
 После принятия у вас появится доступ к репозиторию.
 
-![alt text](image.png)
+![alt text](../assets/images/image.png)
 
-![alt text](image-1.png)
+![alt text](../assets/images/image-1.png)
 
 ## Задача 3. Импортировать (склонировать) репозиторий для локальной работы
 
 1. Откройте страницу проекта:
 2. Нажмите зелёную кнопку **Code** и скопируйте ссылку (HTTPS)
 
-![alt text](image-2.png)
+![alt text](../assets/images/image-2.png)
 
 **Если вы работаете в терминале**
 

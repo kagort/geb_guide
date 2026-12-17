@@ -36,4 +36,4 @@ aliases: ["Friedrich Ludwig Wachter", "Вахтер", "Ф. Л. Вахтер"]
 
 Детали (Данциг, «предельная сфера», обстоятельства исчезновения) даны по памяти и требуют проверки.
 
-**Источники:** [Wikipedia: Friedrich Ludwig Wachter](https://en.wikipedia.org/wiki/Friedrich_Ludwig_Wachter)
+**Источники:** [Wikipedia: Friedrich Ludwig Wachter](https://de.wikipedia.org/wiki/Friedrich_Ludwig_Wachter)

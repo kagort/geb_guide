@@ -19,7 +19,7 @@ aliases: ["Sonata for Unaccompanied Achilles"]
 
 В конце диалога Черепаха излагает «теорию», что Бах писал эти сонаты с клавесинным сопровождением, но не записал его, оставив воображению слушателя. В этом есть доля правды: в XIX веке Мендельсон и Шуман сочинили фортепианные аккомпанементы к баховским пьесам для скрипки соло.
 
-![[Shlomo_Mintz_Iogann_Sebastyan_Bakh_-_JS_Bach_Partita_For_Violin_Solo_No3_In_E_Major_BWV_1006_-_1_Preludio_61644219.mp3]]
+![[assets/audio/Shlomo_Mintz_Iogann_Sebastyan_Bakh_-_JS_Bach_Partita_For_Violin_Solo_No3_In_E_Major_BWV_1006_-_1_Preludio_61644219.mp3]]
 
 ## Персонажи диалога
 - **Ахилл** — единственный, чьи реплики мы слышим. Он говорит по телефону.

@@ -31,4 +31,4 @@ aliases: ["SMUT", "СМУТ", "программа SMUT"]
 ## Комментарий составителя
 Упоминание в подписи к рис. 19 подтверждено по тексту. Расшифровка названия и годы создания программы — по памяти, их стоит проверить.
 
-**Источники:** [Wikipedia: Donald Byrd (computer scientist)](https://en.wikipedia.org/wiki/Donald_Byrd_(computer_scientist))
+**Источники:** [Donald Byrd, Indiana University](https://music.informatics.indiana.edu/personnel.html)

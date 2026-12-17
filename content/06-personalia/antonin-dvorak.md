@@ -12,7 +12,7 @@ related:
 aliases: ["Antonín Dvořák"]
 ---
 
-![[antonin_dvorzhak.jpg|245]]
+![[assets/images/antonin_dvorzhak.jpg|245]]
 
 ## Кто это
 
