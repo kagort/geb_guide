@@ -1,5 +1,35 @@
 @use "../../styles/variables.scss" as *;
 
+@media all and ($desktop) {
+  .sidebar.right:has(.grouped-backlinks) {
+    overflow-y: auto;
+
+    & > .grouped-backlinks {
+      min-height: min(10rem, 30vh);
+    }
+  }
+}
+
+.grouped-backlinks {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+
+  & h4 {
+    margin: 0.8rem 0 0.25rem;
+  }
+
+  & ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  & li + li {
+    margin-top: 0.3rem;
+  }
+}
+
 .backlinks {
   flex-direction: column;
 

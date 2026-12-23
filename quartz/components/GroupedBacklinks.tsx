@@ -18,6 +18,7 @@ const defaultOptions: GroupedBacklinksOptions = {
     { type: "контекст", label: "Контекст" },
     { type: "диалог", label: "Диалоги" },
     { type: "глава", label: "Главы" },
+    { type: "встреча-семинара", label: "Встречи" },
   ],
   otherLabel: "Другое",
 }
@@ -31,7 +32,9 @@ export default ((opts?: Partial<GroupedBacklinksOptions>) => {
     displayClass,
   }: QuartzComponentProps) => {
     const slug = simplifySlug(fileData.slug!)
-    const backlinkFiles = allFiles.filter((file) => file.links?.includes(slug))
+    const backlinkFiles = allFiles.filter(
+      (file) => simplifySlug(file.slug!) !== slug && file.links?.includes(slug),
+    )
 
     if (options.hideWhenEmpty && backlinkFiles.length === 0) {
       return null
@@ -65,7 +68,7 @@ export default ((opts?: Partial<GroupedBacklinksOptions>) => {
           orderedGroups.map((group) => (
             <div class="backlink-group">
               <h4>{group.label}</h4>
-              <ul class="overflow">
+              <ul>
                 {group.files.map((f) => (
                   <li>
                     <a href={resolveRelative(fileData.slug!, f.slug!)} class="internal">
@@ -77,7 +80,7 @@ export default ((opts?: Partial<GroupedBacklinksOptions>) => {
             </div>
           ))
         ) : (
-          <ul class="overflow">
+          <ul>
             <li>Обратные ссылки отсутствуют</li>
           </ul>
         )}
